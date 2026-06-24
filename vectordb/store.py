@@ -241,11 +241,20 @@ class VectorStore:
         raise NotImplementedError
 
     def search_mmr(
-        self, query, k=5, *, fetch_k=20, lambda_mult=0.5, filter=None
+        self,
+        query,
+        k=5,
+        *,
+        fetch_k=20,
+        lambda_mult=0.5,
+        group_key=None,
+        max_per_group=None,
+        filter=None,
     ) -> list:
         """Maximal Marginal Relevance search: relevance/diversity trade-off over
-        the top `fetch_k` candidates. See the task instructions for the exact
-        algorithm, scoring, and result contract."""
+        the top `fetch_k` candidates, with optional per-group result capping.
+        See the task instructions for the exact algorithm, scoring, grouping,
+        and result contract."""
         raise NotImplementedError
 
     # ---------- introspection ----------
@@ -273,7 +282,7 @@ class VectorStore:
         }
 
     @classmethod
-    def from_dict(cls, data) -> "VectorStore":
+    def from_dict(cls, data) -> VectorStore:
         store = cls(metric=data.get("metric", "cosine"))
         for rec in data.get("records", []):
             store.create(rec["vector"], rec.get("metadata"), id=rec["id"])
